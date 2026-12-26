@@ -10,7 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = REPO_ROOT / "yysls_chess"
-HOST_ROOT = Path(os.environ.get("LVJIANG_HOME") or Path.home() / "Githubs" / "lvjiang")
+HOST_ROOT = Path(os.environ.get("LVJIANG_HOME") or REPO_ROOT.parent / "lvjiang")
 HOST_SRC = HOST_ROOT / "src"
 
 if not HOST_SRC.is_dir():

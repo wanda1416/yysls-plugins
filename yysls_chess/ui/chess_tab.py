@@ -71,7 +71,7 @@ _RANKS = 10
 #: 棋子半径占格距的比例。
 _PIECE_RATIO = 0.40
 #: 外部引擎的下载与配置说明；指向本仓库文档目录。
-_ENGINE_DOC_URL = "https://github.com/wanda1416/yysls-chess/blob/main/docs/engine.md"
+_ENGINE_DOC_URL = "https://github.com/wanda1416/yysls-plugins/blob/main/docs/engine.md"
 
 
 def glyph_of(piece: int) -> str:
