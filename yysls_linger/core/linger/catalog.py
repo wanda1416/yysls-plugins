@@ -1,7 +1,7 @@
-"""清单文件加载：``config/system/yysls/lingering.yaml`` → :class:`LingerCatalog`。
+"""清单文件加载：``config/system/yysls_linger/lingering.yaml`` → :class:`LingerCatalog`。
 
 所有地区合在一份文件里（``regions`` 按地区 id 索引），内容随版本下发。用户的
-增删改写在 local 层的**同名文件**里（``config/local/yysls/lingering.yaml``，
+增删改写在 local 层的**同名文件**里（``config/local/yysls_linger/lingering.yaml``，
 见 :mod:`.overrides`），合并语义由 ``merge_policy`` 登记。读取不缓存：页面按需
 打开，一份文件的解析成本可以忽略。
 
@@ -9,6 +9,8 @@
 异常——清单是外部内容，坏掉时页面还能打开、能看到提示。
 """
 from __future__ import annotations
+
+import shutil
 
 from loguru import logger
 
@@ -18,6 +20,25 @@ from .models import LingerCatalog, catalog_from_doc
 
 #: 清单文件（相对配置根，system/local 同名合并）
 LINGER_FILE = LINGER_BOARD.catalog_file
+#: 旧版路径（0.16.4 拆分前落在 yysls/ 下），首次读写时幂等迁移用户 local 覆盖。
+LEGACY_LINGER_FILE = "yysls/lingering.yaml"
+
+
+def migrate_legacy_local_override(resolver: ConfigResolver | None = None) -> bool:
+    """将旧版 ``config/local/yysls/lingering.yaml`` 幂等迁移至 ``yysls_linger/lingering.yaml``。"""
+    resolver = resolver or get_resolver()
+    legacy = resolver.local_dir / LEGACY_LINGER_FILE
+    target = resolver.local_dir / LINGER_FILE
+    if target.exists() or not legacy.is_file():
+        return False
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(legacy), str(target))
+        logger.info(f"[yysls_linger] 已迁移旧版 local 覆盖: {legacy} -> {target}")
+        return True
+    except OSError as exc:
+        logger.warning(f"[yysls_linger] 迁移旧版 local 覆盖失败（保留原文件）: {exc}")
+        return False
 
 
 def load_catalog(resolver: ConfigResolver | None = None, *,
@@ -25,6 +46,8 @@ def load_catalog(resolver: ConfigResolver | None = None, *,
     """读取整份清单；文件缺失或写坏时返回空目录，由页面提示「清单未安装」。"""
     resolver = resolver or get_resolver()
     path = board.catalog_file
+    if path == LINGER_FILE:
+        migrate_legacy_local_override(resolver)
     try:
         doc = resolver.load_merged(path)
     except FileNotFoundError:

@@ -1,4 +1,4 @@
-"""用户对清单的增删改：写 ``config/local/yysls/lingering.yaml`` 的同名覆盖层。
+"""用户对清单的增删改：写 ``config/local/yysls_linger/lingering.yaml`` 的同名覆盖层。
 
 local 与 system 是**同一层结构、同一文件名**，只是优先级更高——不是另一套格式：
 
@@ -25,6 +25,7 @@ from .....core.config.merge import (
 )
 from .....core.config.resolver import get_resolver
 from .board import LINGER_BOARD
+from .catalog import migrate_legacy_local_override
 from .models import (
     DEFAULT_TARGET,
     ITEM_KINDS,
@@ -45,26 +46,34 @@ if LINGER_FILE not in REGISTRY_LIST_PATHS:
     register_registry_list_identity(LINGER_FILE, {"*.items": "id"})
 def _load_full() -> dict:
     """读取当前合并视图（system + local），作为编辑的完整文档。"""
-    return get_resolver().load_merged(LINGER_FILE)
+    resolver = get_resolver()
+    migrate_legacy_local_override(resolver)
+    return resolver.load_merged(LINGER_FILE)
 
 
 def _save_full(doc: dict) -> None:
-    get_resolver().save_merged(LINGER_FILE, doc)
+    resolver = get_resolver()
+    migrate_legacy_local_override(resolver)
+    resolver.save_merged(LINGER_FILE, doc)
 
 
 def read_default_target() -> str:
     """顶部「同步模型」的当前值：local 覆盖层里的 ``default_target``。"""
-    value = get_resolver().load_local(LINGER_FILE).get("default_target")
+    resolver = get_resolver()
+    migrate_legacy_local_override(resolver)
+    value = resolver.load_local(LINGER_FILE).get("default_target")
     target = str(value or "").strip()
     if target:
         return target
-    doc = get_resolver().load_system(LINGER_FILE)
+    doc = resolver.load_system(LINGER_FILE)
     return str(doc.get("default_target") or DEFAULT_TARGET).strip()
 
 
 def read_target_candidates() -> list[str]:
     """入账目标候选（同步模型对话框勾选的 key）；空 = 未配置，回落全量。"""
-    value = get_resolver().load_local(LINGER_FILE).get("target_candidates")
+    resolver = get_resolver()
+    migrate_legacy_local_override(resolver)
+    value = resolver.load_local(LINGER_FILE).get("target_candidates")
     if not isinstance(value, list):
         return []
     return [str(v).strip() for v in value if str(v).strip()]

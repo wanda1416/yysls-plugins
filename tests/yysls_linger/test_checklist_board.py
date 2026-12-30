@@ -11,7 +11,7 @@ def test_linger_board_keeps_published_identity() -> None:
     assert LINGER_BOARD.id == "linger"
     assert LINGER_BOARD.document_kind == "linger"
     assert LINGER_BOARD.document_suffix == ".linger.json"
-    assert LINGER_BOARD.catalog_file == "yysls/lingering.yaml"
+    assert LINGER_BOARD.catalog_file == "yysls_linger/lingering.yaml"
     assert LINGER_BOARD.default_target == "stock:niaoniao"
     assert LINGER_BOARD.switch_key == "linger_booking"
     assert LINGER_BOARD.triggers_sync("stock") is False

@@ -1,7 +1,6 @@
 """向 core.config 声明袅袅之音清单 YAML 的合并策略与版本化跟踪。
 
-`yysls/lingering.yaml` 路径属于已发布数据契约（system/local 均落在此处），
-拆分插件后保持原路径不变。
+`yysls_linger/lingering.yaml` 归属 ``yysls_linger`` 插件目录（system/local 同名）。
 """
 from __future__ import annotations
 

@@ -6,7 +6,7 @@ from ..checklist.board import ChecklistBoard
 LINGER_BOARD = ChecklistBoard(
     id="linger",
     title="袅袅之音",
-    catalog_file="yysls/lingering.yaml",
+    catalog_file="yysls_linger/lingering.yaml",
     document_kind="linger",
     document_suffix=".linger.json",
     default_target="stock:niaoniao",

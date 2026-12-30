@@ -36,8 +36,8 @@ BASE_DOC = {
 def resolver(tmp_path: Path, monkeypatch) -> ConfigResolver:
     """独立 resolver：system 用临时文件（内容可自定义），local 在 tmp 下。"""
     system = tmp_path / "system"
-    (system / "yysls").mkdir(parents=True)
-    (system / "yysls" / "lingering.yaml").write_text(
+    (system / "yysls_linger").mkdir(parents=True)
+    (system / "yysls_linger" / "lingering.yaml").write_text(
         yaml.dump(BASE_DOC, allow_unicode=True), encoding="utf-8")
     result = ConfigResolver(
         system_dir=system,
@@ -51,7 +51,7 @@ def resolver(tmp_path: Path, monkeypatch) -> ConfigResolver:
 
 
 def _local_doc(resolver: ConfigResolver) -> dict:
-    path = resolver.local_dir / "yysls" / "lingering.yaml"
+    path = resolver.local_dir / "yysls_linger" / "lingering.yaml"
     if not path.exists():
         return {}
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -143,7 +143,7 @@ def test_system_update_still_reaches_user_layer(resolver: ConfigResolver) -> Non
     """local 只存改动：system 后来新增的条目必须照常出现在合并视图里。"""
     ov.upsert_item("a", {"label": "改名"})
 
-    system_path = resolver.system_dir / "yysls" / "lingering.yaml"
+    system_path = resolver.system_dir / "yysls_linger" / "lingering.yaml"
     doc = yaml.safe_load(system_path.read_text(encoding="utf-8"))
     doc["qinghe"]["items"].append({"id": "new", "label": "新条目", "count": 1})
     system_path.write_text(yaml.dump(doc, allow_unicode=True), encoding="utf-8")
@@ -227,7 +227,7 @@ def test_move_restored_system_new_items_stay_visible(resolver: ConfigResolver) -
     """用户排过序后 system 新增的条目必须仍然出现（排在后面）。"""
     ov.move_item("b", "a")
 
-    system_path = resolver.system_dir / "yysls" / "lingering.yaml"
+    system_path = resolver.system_dir / "yysls_linger" / "lingering.yaml"
     doc = yaml.safe_load(system_path.read_text(encoding="utf-8"))
     doc["qinghe"]["items"].append({"id": "new", "label": "新条目", "count": 1})
     system_path.write_text(yaml.dump(doc, allow_unicode=True), encoding="utf-8")
@@ -290,3 +290,23 @@ def test_set_target_candidates_keeps_default_within_non_empty_candidates(
 
     ov.set_target_candidates([], "")
     assert ov.read_default_target() == "stock:niaoniao"
+
+
+def test_legacy_local_override_migrates_automatically(resolver: ConfigResolver) -> None:
+    """旧路径 local/yysls/lingering.yaml 在读取清单时自动迁移至 yysls_linger/。"""
+    from lvjiang.apps.yysls_linger.core.linger.catalog import load_catalog
+
+    legacy = resolver.local_dir / "yysls" / "lingering.yaml"
+    legacy.parent.mkdir(parents=True, exist_ok=True)
+    legacy.write_text(
+        yaml.dump(
+            {"qinghe": {"items": {"__added__": [{"id": "a", "label": "旧本地改名", "count": 2}]}}},
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+
+    catalog = load_catalog(resolver)
+    assert catalog.item("a")[1].label == "旧本地改名"
+    assert not legacy.exists()
+    assert (resolver.local_dir / "yysls_linger" / "lingering.yaml").is_file()

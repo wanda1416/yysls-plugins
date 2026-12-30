@@ -7,7 +7,7 @@ requires = ["yysls"]
 environments = ["desktop", "headless", "ondevice"]
 
 [entrypoints]
-# 引用 Python 常量 LINGER_FILE（保持 config/system/yysls/lingering.yaml 既发契约）
+# 引用 Python 常量 LINGER_FILE（config/system/yysls_linger/lingering.yaml）
 config_policy = ".runtime.assembly.config_policy:register"
 
 [core]
