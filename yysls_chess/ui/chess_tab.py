@@ -8,18 +8,6 @@ from pathlib import Path
 
 import cv2
 from loguru import logger
-from lvjiang.constants import PROJECT_ROOT
-from lvjiang.core.ocr.engine import OCREngine
-from lvjiang.i18n import tr
-from lvjiang.runtime.plugins import plugin_config_path
-from lvjiang.ui.widgets import SegmentedControl
-from lvjiang.ui.widgets.button_styles import (
-    apply_compact_button_style,
-    apply_dialog_button_box_style,
-    apply_execution_button_style,
-    fit_button_width,
-)
-from lvjiang.ui.widgets.theme import ThemeTokens, current_tokens, get_theme_manager
 from PyQt6.QtCore import QObject, QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPolygonF
 from PyQt6.QtWidgets import (
@@ -39,6 +27,19 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+from lvjiang.constants import PROJECT_ROOT
+from lvjiang.core.ocr.engine import OCREngine
+from lvjiang.i18n import tr
+from lvjiang.runtime.plugins import plugin_config_path
+from lvjiang.ui.widgets import SegmentedControl
+from lvjiang.ui.widgets.button_styles import (
+    apply_compact_button_style,
+    apply_dialog_button_box_style,
+    apply_execution_button_style,
+    fit_button_width,
+)
+from lvjiang.ui.widgets.theme import ThemeTokens, current_tokens, get_theme_manager
 
 from ..core.eval import best_move
 from ..core.rules import (

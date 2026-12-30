@@ -1,8 +1,9 @@
 schema_version = 2
 id = "yysls_tuning"
 name = "燕云调律"
-version = "1.0.0"
+version = "1.0.5"
 plugin_api = 2
+min_host_version = "0.16.5"
 requires = ["yysls"]
 environments = ["desktop", "headless", "ondevice"]
 

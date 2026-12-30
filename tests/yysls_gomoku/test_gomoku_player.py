@@ -5,6 +5,7 @@ import threading
 from types import SimpleNamespace
 
 import numpy as np
+
 from lvjiang.apps.yysls_gomoku.core.board import (
     BLACK,
     EMPTY,

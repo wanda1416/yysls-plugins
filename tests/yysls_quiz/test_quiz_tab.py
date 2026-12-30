@@ -1,11 +1,11 @@
 """QuizTab UI 回归测试：分段模式切换、答案与历史记录联动、清空与主题切换。"""
 from __future__ import annotations
 
+from PyQt6.QtWidgets import QWidget
+
 from lvjiang.apps.yysls_quiz.core.pipeline import QuizResult
 from lvjiang.apps.yysls_quiz.core.quiz import QuizOption, QuizQuestion
 from lvjiang.apps.yysls_quiz.ui.quiz_tab import QuizTab
-from PyQt6.QtWidgets import QWidget
-
 from lvjiang.ui.widgets.theme import THEME_ORDER, get_theme_manager
 
 

@@ -6,6 +6,10 @@
 
 | 插件 ID | 名称 | 功能简介 | 最低宿主版本 |
 | --- | --- | --- | --- |
+| `yysls` | 燕云十六声 | 装备管理、评分、材料识别、毕业率、备战方案与核心游戏配置/工作流 | `0.16.5` |
+| `yysls_tuning` | 燕云调律 | 自动调律工作流、调律规则、实时总览与调律历史/匿名统计 | `0.16.5` |
+| `yysls_story` | 燕云剧情 | 剧情选项文案库匹配、`story_*` 内置函数与文案编辑器（支持桌面端与 Android） | `0.16.5` |
+| `yysls_linger` | 袅袅之音 | 袅袅之音物品清单管理与同步（桌面端） | `0.16.5` |
 | `yysls_chess` | 残局助手 | 识别「王大演的棋局」象棋残局，内置求解或调用外部 UCCI/UCI 引擎算出杀棋并可选自动落子 | `0.16.0` |
 | `yysls_gomoku` | 五子棋助手 | 识别五子棋盘面与落子状态，按棋型评分自动对弈或提示落点 | `0.16.3` |
 | `yysls_quiz` | 答题助手 | 实时监听游戏内答题界面，识别题干与选项并自动匹配答案 | `0.16.3` |
@@ -59,6 +63,10 @@ lvjiang.exe -reg yysls_chess@/path/to/yysls-plugins/yysls_chess
 
 ```text
 yysls-plugins/
+  yysls/               燕云十六声核心插件（装备/评分/毕业率/备战方案/工作流）
+  yysls_tuning/        燕云调律插件（自动调律/规则/历史/统计）
+  yysls_story/         燕云剧情插件（剧情选项匹配/内置函数）
+  yysls_linger/        袅袅之音插件（清单管理/同步）
   yysls_chess/         象棋残局助手（plugin.toml / core / runtime / ui / i18n）
   yysls_gomoku/        五子棋助手（plugin.toml / core / ui / i18n）
   yysls_quiz/          答题助手（plugin.toml / core / ui / i18n）

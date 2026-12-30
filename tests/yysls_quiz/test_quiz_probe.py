@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+
 from lvjiang.apps.yysls_quiz.core.probe import SUBMIT_REGION, SubmitProbe
 
 

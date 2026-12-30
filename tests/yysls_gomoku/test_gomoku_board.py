@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import cv2
 import numpy as np
+
 from lvjiang.apps.yysls_gomoku.core.board import (
     BLACK,
     EMPTY,

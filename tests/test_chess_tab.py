@@ -1,6 +1,8 @@
 """ChessTab UI 回归测试：分段控制、建议着法箭头、引擎配置弹窗与主题切换不写盘。"""
 from __future__ import annotations
 
+from PyQt6.QtWidgets import QWidget
+
 from lvjiang.apps.yysls_chess.core.rules import (
     ADVISOR,
     BLACK,
@@ -13,7 +15,6 @@ from lvjiang.apps.yysls_chess.core.rules import (
 from lvjiang.apps.yysls_chess.core.search import MateSolution
 from lvjiang.apps.yysls_chess.ui.chess_tab import ChessTab, _EngineConfigDialog
 from lvjiang.ui.widgets.theme import THEME_ORDER, get_theme_manager
-from PyQt6.QtWidgets import QWidget
 
 
 class _DummyTarget:

@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+
 from lvjiang.apps.yysls_quiz.core.layout import SCALE, SUBMIT_FALLBACK, build_stack
 from lvjiang.apps.yysls_quiz.core.pipeline import QuizPipeline
 from lvjiang.apps.yysls_quiz.core.quiz import (

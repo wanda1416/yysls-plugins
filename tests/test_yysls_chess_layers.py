@@ -7,9 +7,8 @@ from __future__ import annotations
 
 import ast
 import importlib.util
-from pathlib import Path
-
 import tomllib
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = REPO_ROOT / "yysls_chess"

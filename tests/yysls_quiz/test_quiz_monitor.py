@@ -4,6 +4,7 @@ from __future__ import annotations
 import threading
 
 import numpy as np
+
 from lvjiang.apps.yysls_quiz.core.monitor import QuizMonitor
 from lvjiang.apps.yysls_quiz.core.pipeline import QuizResult
 

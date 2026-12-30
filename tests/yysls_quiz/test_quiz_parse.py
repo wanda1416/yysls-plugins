@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pytest
+
 from lvjiang.apps.yysls_quiz.core.quiz import (
     OcrItem,
     QuizOption,

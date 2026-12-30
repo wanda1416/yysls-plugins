@@ -1,12 +1,12 @@
 """GomokuTab UI 回归测试：分段器切换、态势指标、落子记录、重置与主题切换。"""
 from __future__ import annotations
 
+from PyQt6.QtWidgets import QWidget
+
 from lvjiang.apps.yysls_gomoku.core.board import BLACK, WHITE, BoardState
 from lvjiang.apps.yysls_gomoku.core.engine import RULE_FREE, RULE_RENJU
 from lvjiang.apps.yysls_gomoku.core.player import MoveRecord
 from lvjiang.apps.yysls_gomoku.ui.gomoku_tab import GomokuTab
-from PyQt6.QtWidgets import QWidget
-
 from lvjiang.ui.widgets.theme import THEME_ORDER, get_theme_manager
 
 
