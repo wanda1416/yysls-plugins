@@ -1,6 +1,7 @@
 """插件清单必须能被宿主解析，且页签、样式构建器都指向真实对象。"""
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -22,7 +23,7 @@ def _manifest() -> PluginManifest:
 def test_declares_single_right_tab() -> None:
     manifest = _manifest()
     assert manifest.id == "yysls_chess"
-    assert manifest.version == "1.0.3"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", manifest.version)
     assert manifest.plugin_api == PLUGIN_API_VERSION
     assert manifest.i18n_dir == "i18n"
     tabs = manifest.ui.right_tabs

@@ -138,11 +138,26 @@ class UcciEngine:
         if process is None:
             return
         try:
-            self._send("quit")
+            if process.stdin is not None:
+                try:
+                    process.stdin.write("quit\n")
+                    process.stdin.flush()
+                except OSError:
+                    pass
             process.wait(timeout=2.0)
         except Exception:  # noqa: BLE001 - 关闭失败一律强杀，不让它挂住界面
             process.kill()
-
+            try:
+                process.wait(timeout=2.0)
+            except Exception:  # noqa: BLE001
+                pass
+        finally:
+            for pipe in (process.stdin, process.stdout):
+                if pipe is not None:
+                    try:
+                        pipe.close()
+                    except OSError:
+                        pass
     @property
     def running(self) -> bool:
         return self._process is not None and self._process.poll() is None
