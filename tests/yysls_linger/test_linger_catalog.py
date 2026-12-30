@@ -81,7 +81,7 @@ def test_every_shipped_item_has_stable_id_and_source(tmp_path: Path) -> None:
 
 def test_broken_catalog_leaves_an_empty_catalog(tmp_path: Path) -> None:
     """整份清单是一个文件：写坏时返回空目录（页面提示「清单未安装」），不抛异常。"""
-    local = tmp_path / "local" / "yysls"
+    local = tmp_path / "local" / "yysls_linger"
     local.mkdir(parents=True)
     (local / "lingering.yaml").write_text("regions: oops\n", encoding="utf-8")
 

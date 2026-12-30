@@ -25,7 +25,7 @@ from .....core.config.merge import (
 )
 from .....core.config.resolver import get_resolver
 from .board import LINGER_BOARD
-from .catalog import migrate_legacy_local_override
+from .catalog import warn_legacy_local_override
 from .models import (
     DEFAULT_TARGET,
     ITEM_KINDS,
@@ -47,20 +47,19 @@ if LINGER_FILE not in REGISTRY_LIST_PATHS:
 def _load_full() -> dict:
     """读取当前合并视图（system + local），作为编辑的完整文档。"""
     resolver = get_resolver()
-    migrate_legacy_local_override(resolver)
+    warn_legacy_local_override(resolver)
     return resolver.load_merged(LINGER_FILE)
 
 
 def _save_full(doc: dict) -> None:
     resolver = get_resolver()
-    migrate_legacy_local_override(resolver)
     resolver.save_merged(LINGER_FILE, doc)
 
 
 def read_default_target() -> str:
     """顶部「同步模型」的当前值：local 覆盖层里的 ``default_target``。"""
     resolver = get_resolver()
-    migrate_legacy_local_override(resolver)
+    warn_legacy_local_override(resolver)
     value = resolver.load_local(LINGER_FILE).get("default_target")
     target = str(value or "").strip()
     if target:
@@ -72,7 +71,7 @@ def read_default_target() -> str:
 def read_target_candidates() -> list[str]:
     """入账目标候选（同步模型对话框勾选的 key）；空 = 未配置，回落全量。"""
     resolver = get_resolver()
-    migrate_legacy_local_override(resolver)
+    warn_legacy_local_override(resolver)
     value = resolver.load_local(LINGER_FILE).get("target_candidates")
     if not isinstance(value, list):
         return []

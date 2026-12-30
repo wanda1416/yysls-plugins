@@ -10,8 +10,6 @@
 """
 from __future__ import annotations
 
-import shutil
-
 from loguru import logger
 
 from .....core.config.resolver import ConfigResolver, get_resolver
@@ -20,25 +18,32 @@ from .models import LingerCatalog, catalog_from_doc
 
 #: 清单文件（相对配置根，system/local 同名合并）
 LINGER_FILE = LINGER_BOARD.catalog_file
-#: 旧版路径（0.16.4 拆分前落在 yysls/ 下），首次读写时幂等迁移用户 local 覆盖。
+#: 旧版路径（0.16.4 拆分前落在 yysls/ 下），仅只读检测并提醒，不静默搬移用户 config/local。
 LEGACY_LINGER_FILE = "yysls/lingering.yaml"
+_warned_legacy_paths: set[str] = set()
 
 
-def migrate_legacy_local_override(resolver: ConfigResolver | None = None) -> bool:
-    """将旧版 ``config/local/yysls/lingering.yaml`` 幂等迁移至 ``yysls_linger/lingering.yaml``。"""
+def warn_legacy_local_override(resolver: ConfigResolver | None = None) -> bool:
+    """检测旧版 ``config/local/yysls/lingering.yaml`` 并记告警日志（不修改磁盘）。"""
     resolver = resolver or get_resolver()
     legacy = resolver.local_dir / LEGACY_LINGER_FILE
+    if not legacy.is_file():
+        return False
     target = resolver.local_dir / LINGER_FILE
-    if target.exists() or not legacy.is_file():
-        return False
-    try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(legacy), str(target))
-        logger.info(f"[yysls_linger] 已迁移旧版 local 覆盖: {legacy} -> {target}")
-        return True
-    except OSError as exc:
-        logger.warning(f"[yysls_linger] 迁移旧版 local 覆盖失败（保留原文件）: {exc}")
-        return False
+    key = f"{legacy}|{target.exists()}"
+    if key not in _warned_legacy_paths:
+        _warned_legacy_paths.add(key)
+        if target.exists():
+            logger.warning(
+                f"[yysls_linger] 检测到新旧两份本地覆盖同时存在（当前以 {target} 为准，"
+                f"旧文件 {legacy} 不会被自动合并或删除，请按需手动核对清理）"
+            )
+        else:
+            logger.warning(
+                f"[yysls_linger] 检测到旧版路径本地覆盖 {legacy}；当前版本读取 {target}，"
+                "为避免静默改写本地配置不会自动搬移，如需沿用请手动移至新路径"
+            )
+    return True
 
 
 def load_catalog(resolver: ConfigResolver | None = None, *,
@@ -47,7 +52,7 @@ def load_catalog(resolver: ConfigResolver | None = None, *,
     resolver = resolver or get_resolver()
     path = board.catalog_file
     if path == LINGER_FILE:
-        migrate_legacy_local_override(resolver)
+        warn_legacy_local_override(resolver)
     try:
         doc = resolver.load_merged(path)
     except FileNotFoundError:

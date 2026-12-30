@@ -292,9 +292,12 @@ def test_set_target_candidates_keeps_default_within_non_empty_candidates(
     assert ov.read_default_target() == "stock:niaoniao"
 
 
-def test_legacy_local_override_migrates_automatically(resolver: ConfigResolver) -> None:
-    """旧路径 local/yysls/lingering.yaml 在读取清单时自动迁移至 yysls_linger/。"""
-    from lvjiang.apps.yysls_linger.core.linger.catalog import load_catalog
+def test_legacy_local_override_warns_without_mutating_local(resolver: ConfigResolver) -> None:
+    """旧路径 local/yysls/lingering.yaml 仅检测并告警，不在读取时静默搬移或改写 config/local。"""
+    from lvjiang.apps.yysls_linger.core.linger.catalog import (
+        load_catalog,
+        warn_legacy_local_override,
+    )
 
     legacy = resolver.local_dir / "yysls" / "lingering.yaml"
     legacy.parent.mkdir(parents=True, exist_ok=True)
@@ -306,7 +309,8 @@ def test_legacy_local_override_migrates_automatically(resolver: ConfigResolver) 
         encoding="utf-8",
     )
 
+    assert warn_legacy_local_override(resolver) is True
     catalog = load_catalog(resolver)
-    assert catalog.item("a")[1].label == "旧本地改名"
-    assert not legacy.exists()
-    assert (resolver.local_dir / "yysls_linger" / "lingering.yaml").is_file()
+    assert catalog.item("a")[1].label == "甲"
+    assert legacy.is_file()
+    assert not (resolver.local_dir / "yysls_linger" / "lingering.yaml").exists()
