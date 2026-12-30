@@ -8,5 +8,11 @@ line-length = 88
 select = ["E", "F", "W", "B", "I"]
 ignore = ["E501"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["lvjiang", "tests"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "slow: 耗时较长的端到端或全量对拍用例",
+]
