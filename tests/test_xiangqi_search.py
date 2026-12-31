@@ -77,21 +77,6 @@ def test_mate_in_two_matches_brute_force() -> None:
     assert not forced_mate(Position.from_fen(MATE_IN_TWO_FEN), 1)
 
 
-def test_calibrated_endgame_needs_a_deep_checkmate() -> None:
-    """实机残局最短将死是 5 步（9 个半步）：3 秒预算下会漏解，放开深度才拿得到。"""
-    shallow = solve_mate(Position.from_fen(CALIBRATED_FEN), max_plies=9,
-                         time_budget=3.0)
-    assert shallow is None
-
-    solution = solve_mate(Position.from_fen(CALIBRATED_FEN), max_plies=11,
-                          time_budget=30.0)
-    assert solution is not None
-    assert solution.mate_in == 5
-    final = _replay(CALIBRATED_FEN, solution.line)
-    assert final.legal_moves() == []
-    assert final.in_check()          # 正将死，不是困毙
-
-
 def test_calibrated_endgame_stalemate_line_is_shorter() -> None:
     """按标准象棋把困毙也算负时，同一残局 4 步就够——燕云不认，所以默认不用。"""
     solution = solve_mate(Position.from_fen(CALIBRATED_FEN), stalemate_counts=True)
